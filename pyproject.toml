@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trusttask-siot"
+version = "0.1.0"
+description = "TrustTask-SIoT: Bütünleşik Güven ve Teşvik Tabanlı Görev Motoru"
+requires-python = ">=3.10"
+dependencies = [
+    "networkx>=3.0",
+    "simpy>=4.0",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "poethepoet>=0.25.0",
+]
+
+[project.scripts]
+trusttask-siot = "main:main"
+
+[tool.setuptools]
+py-modules = [
+    "config",
+    "graph_builder",
+    "trust_wallet",
+    "scheduler",
+    "baselines",
+    "sim_runner",
+    "metrics",
+    "main",
+]
+package-dir = {"" = "trusttask_siot"}
+
+[tool.poe.tasks]
+benchmark = "python -u trusttask_siot/main.py --mode benchmark"
+ablation = "python -u trusttask_siot/main.py --mode ablation"
+search = "python -u trusttask_siot/main.py --mode search"
+quick = "python -u trusttask_siot/main.py --mode benchmark --nodes 100 --steps 200"
+clean = "python -c \"import glob, os, shutil; [os.remove(f) for f in glob.glob('*.pkl')]; shutil.rmtree('outputs', ignore_errors=True); print('-> Cached files and outputs cleared.')\""
