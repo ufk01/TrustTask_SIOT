@@ -1,7 +1,7 @@
 import argparse
 from dataclasses import replace
 
-from config import DEFAULT_CONFIG, SimulationConfig
+from config import DEFAULT_CONFIG, SimulationConfig, SENSITIVITY_ATTACKER_RATIOS
 from metrics import print_summary_table, save_outputs
 from scheduler import schedule_trust_task
 from sim_runner import (
@@ -17,8 +17,8 @@ def parse_args() -> argparse.Namespace:
         "--mode",
         type=str,
         default="benchmark",
-        choices=["benchmark", "ablation", "search"],
-        help="Çalıştırma modu: benchmark | ablation | search",
+        choices=["benchmark", "ablation", "search", "sensitivity"],
+        help="Çalıştırma modu: benchmark | ablation | search | sensitivity",
     )
     parser.add_argument("--nodes", type=int, default=DEFAULT_CONFIG.n_nodes)
     parser.add_argument("--steps", type=int, default=DEFAULT_CONFIG.total_steps)
@@ -78,6 +78,27 @@ def run_base_benchmark(config: SimulationConfig):
     return results
 
 
+
+def run_sensitivity_suite(config: SimulationConfig):
+    results = []
+    suites = get_experiment_suites(config)
+
+    for ratio in SENSITIVITY_ATTACKER_RATIOS:
+        ratio_cfg = replace(config, attacker_ratio=ratio)
+        for seed in config.seeds:
+            for algo_name, sched_fn in suites.items():
+                results.append(
+                    run_single_simulation(
+                        f"{algo_name}@atk={ratio:.2f}",
+                        sched_fn,
+                        ratio_cfg,
+                        seed,
+                    )
+                )
+    return results
+
+
+
 def main() -> None:
     args = parse_args()
     config: SimulationConfig = replace(
@@ -92,13 +113,16 @@ def main() -> None:
 
     if args.mode == "benchmark":
         results = run_benchmark_suite(config)
-        out_dir = config.output_dir
+        out_dir = f"{config.output_dir}/benchmark"
     elif args.mode == "ablation":
         results = run_ablation_only(config)
         out_dir = f"{config.output_dir}/ablation"
     elif args.mode == "search":
         results = run_grid_search(config)
         out_dir = f"{config.output_dir}/search"
+    elif args.mode == "sensitivity":
+        results = run_sensitivity_suite(config)
+        out_dir = f"{config.output_dir}/sensitivity"
     else:
         results = run_base_benchmark(config)
         out_dir = config.output_dir

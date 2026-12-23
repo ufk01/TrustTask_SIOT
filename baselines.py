@@ -46,3 +46,20 @@ def schedule_latency_only(
             best_node = cand_id
 
     return best_node, best_latency
+
+
+def schedule_trust_only(
+    graph: nx.MultiGraph,
+    profiles: dict[int, NodeProfile],
+    requester_id: int,
+    candidates: list[int],
+    config: SimulationConfig,
+    rng: random.Random,
+) -> tuple[int, float]:
+    """
+    Adaylar arasından kredi ve gecikme hesabı yapmadan yalnızca en yüksek
+    güven (trust) puanına sahip düğümü seçer.
+    """
+    best_node = max(candidates, key=lambda nid: profiles[nid].trust)
+    best_latency = get_edge_latency(graph, requester_id, best_node, config, rng)
+    return best_node, best_latency

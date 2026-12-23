@@ -1,0 +1,52 @@
+{
+  "Trust-Only": {
+    "n_paired_seeds": 10,
+    "df": 9,
+    "success_diff_mean": -0.019,
+    "paired_t_stat": -3.9037,
+    "p_value_t_exact": 0.0036,
+    "p_value_wilcoxon": 0.0098,
+    "p_value_approx": 0.0001,
+    "attacker_share_diff_mean": 0.029
+  },
+  "Random": {
+    "n_paired_seeds": 10,
+    "df": 9,
+    "success_diff_mean": 0.0096,
+    "paired_t_stat": 1.3561,
+    "p_value_t_exact": 0.2081,
+    "p_value_wilcoxon": 0.1367,
+    "p_value_approx": 0.1751,
+    "attacker_share_diff_mean": -0.0514
+  },
+  "Latency-Only": {
+    "n_paired_seeds": 10,
+    "df": 9,
+    "success_diff_mean": 0.0134,
+    "paired_t_stat": 4.61,
+    "p_value_t_exact": 0.0013,
+    "p_value_wilcoxon": 0.0059,
+    "p_value_approx": 0.0,
+    "attacker_share_diff_mean": -0.0539
+  },
+  "Ablation-NoCredit": {
+    "n_paired_seeds": 10,
+    "df": 9,
+    "success_diff_mean": 0.0081,
+    "paired_t_stat": 1.5021,
+    "p_value_t_exact": 0.1673,
+    "p_value_wilcoxon": 0.1523,
+    "p_value_approx": 0.1331,
+    "attacker_share_diff_mean": -0.019
+  },
+  "Ablation-NoDecay": {
+    "n_paired_seeds": 10,
+    "df": 9,
+    "success_diff_mean": -0.0053,
+    "paired_t_stat": -1.0657,
+    "p_value_t_exact": 0.3143,
+    "p_value_wilcoxon": 0.6973,
+    "p_value_approx": 0.2866,
+    "attacker_share_diff_mean": 0.0005
+  }
+}

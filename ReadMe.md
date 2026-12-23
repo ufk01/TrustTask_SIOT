@@ -22,9 +22,6 @@ Uninstalling required Python libraries:
 ```bash
 python -m pip uninstall -y -r requirements.txt
 ```
-Installing the poethepoet package for task running (command management):
-```bash
-python -m pip install poethepoet
 ```
 (Opsiyonel) Paketi düzenlenebilir (editable) modda ve geliştirici bağımlılıklarıyla kurmak için:
 ```bash

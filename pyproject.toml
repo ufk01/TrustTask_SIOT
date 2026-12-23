@@ -11,6 +11,8 @@ dependencies = [
     "networkx>=3.0",
     "simpy>=4.0",
     "matplotlib>=3.7",
+    "scipy",
+    "poethepoet",
 ]
 
 [project.optional-dependencies]
@@ -35,8 +37,9 @@ py-modules = [
 package-dir = {"" = "trusttask_siot"}
 
 [tool.poe.tasks]
-benchmark = "python -u trusttask_siot/main.py --mode benchmark"
-ablation = "python -u trusttask_siot/main.py --mode ablation"
-search = "python -u trusttask_siot/main.py --mode search"
-quick = "python -u trusttask_siot/main.py --mode benchmark --nodes 100 --steps 200"
+benchmark = "python -u main.py --mode benchmark"
+ablation = "python -u main.py --mode ablation"
+search = "python -u main.py --mode search"
+sensitivity = "python -u main.py --mode sensitivity"
+quick = "python -u main.py --mode benchmark --nodes 100 --steps 200"
 clean = "python -c \"import glob, os, shutil; [os.remove(f) for f in glob.glob('*.pkl')]; shutil.rmtree('outputs', ignore_errors=True); print('-> Cached files and outputs cleared.')\""

@@ -47,6 +47,14 @@ def compute_trust_task_score(
     numerator = (config.w_trust * node.trust) + (config.w_credits * normalized_credits)
     return numerator / safe_latency
 
+def filter_quarantined_candidates(candidates: list[int], profiles: dict, config) -> list[int]:
+    if not config.enable_quarantine or not candidates:
+        return candidates
+    trusted_pool = [
+        nid for nid in candidates
+        if profiles[nid].trust >= config.quarantine_threshold
+    ]
+    return trusted_pool if trusted_pool else candidates
 
 def schedule_trust_task(
     graph: nx.MultiGraph,
@@ -60,6 +68,7 @@ def schedule_trust_task(
     Adaylar arasından en yüksek TrustTask-SIoT skoruna sahip düğümü ve
     tahmini gecikmesini döndürür.
     """
+    candidates = filter_quarantined_candidates(candidates, profiles, config)
     best_node = candidates[0]
     best_latency = get_edge_latency(graph, requester_id, best_node, config, rng)
     best_score = compute_trust_task_score(profiles[best_node], best_latency, config)

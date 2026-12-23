@@ -55,11 +55,9 @@ def evaluate_task_acceptance(
         return False
 
     if node.role == "selfish" and node.energy < config.selfish_min_energy_to_accept:
-        # Pil koruma amacıyla görev reddi
         return rng.random() < 0.15
 
     if node.role == "attacker":
-        # Saldırganlar manipülasyon için çoğu görevi kabul eder
         return rng.random() < 0.90
 
     return rng.random() < 0.85
@@ -75,11 +73,9 @@ def execute_task_outcome(
     Saldırganlar sahte tamamlama (false completion) üretebilir.
     """
     if node.role == "attacker":
-        # Gerçekte güvenilir değil ama sahte olumlu raporlayabilir
         return rng.random() < config.attacker_false_completion_prob
 
     if node.role == "selfish":
-        # Enerjisi düşükse özensiz/başarısız iş çıkarma ihtimali artar
         base_prob = 0.72 if node.energy >= config.selfish_min_energy_to_accept else 0.45
         return rng.random() < base_prob
 
@@ -97,7 +93,7 @@ def update_trust_and_wallet(
     rng: random.Random,
 ) -> None:
     """
-    Modül A (zaman aşınımı + doğrudan/dolaylı güven) ve
+    Modül A (zaman aşınımı + asimetrik doğrudan güven + dolaylı itibar) ve
     Modül B (teşvik cüzdanı + enerji tüketimi) güncellemelerini yapar.
     """
     node = profiles[node_id]
@@ -117,7 +113,6 @@ def update_trust_and_wallet(
     if not accepted:
         node.tasks_rejected += 1
         node.credits = max(0.0, node.credits - config.credit_reject_penalty)
-        observation = 0.15
     else:
         node.tasks_accepted += 1
         node.credits += config.credit_accept_reward
@@ -126,14 +121,19 @@ def update_trust_and_wallet(
         if succeeded:
             node.tasks_succeeded += 1
             node.credits += config.credit_success_reward
-            observation = 1.0
         else:
             node.tasks_failed += 1
             node.credits = max(0.0, node.credits - config.credit_fail_penalty)
-            observation = 0.0
 
-    # 4. Modül A: Birleşik güven skoru
-    direct_and_decay = config.trust_alpha * decayed_trust + (1.0 - config.trust_alpha) * observation
+    # 4. Modül A: Asimetrik güven güncellemesi + dolaylı itibar
+    if not accepted:
+        direct_and_decay = max(0.0, decayed_trust - config.trust_penalty_reject)
+    elif succeeded:
+        gain = config.trust_reward * (1.0 - decayed_trust)
+        direct_and_decay = min(1.0, decayed_trust + gain)
+    else:
+        direct_and_decay = max(0.0, decayed_trust - config.trust_penalty_fail)
+
     combined_trust = (
         1.0 - config.indirect_trust_weight
     ) * direct_and_decay + config.indirect_trust_weight * indirect_trust

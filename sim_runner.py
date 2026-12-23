@@ -5,7 +5,7 @@ from typing import Callable
 import networkx as nx
 import simpy
 
-from baselines import schedule_latency_only, schedule_random
+from baselines import schedule_latency_only, schedule_random, schedule_trust_only
 from config import DEFAULT_CONFIG, SimulationConfig
 from graph_builder import NodeProfile, build_siot_graph
 from scheduler import schedule_trust_task, select_candidate_pool
@@ -61,6 +61,8 @@ def run_single_simulation(
         nonlocal window_total, window_success
 
         for step in range(config.total_steps):
+            if config.enable_dynamic_roles and step == config.role_switch_step:
+                _apply_role_switch(profiles, config, rng)
             requester_id = rng.randrange(config.n_nodes)
             candidates = select_candidate_pool(graph, requester_id, config, rng)
             if not candidates:
@@ -134,6 +136,7 @@ def get_experiment_suites(base_config: SimulationConfig) -> dict[str, SchedulerF
     """Ana kıyaslama ve ablasyon koşularını tanımlar."""
     return {
         "TrustTask-SIoT": schedule_trust_task,
+        "Trust-Only": schedule_trust_only,
         "Random": schedule_random,
         "Latency-Only": schedule_latency_only,
     }
@@ -160,3 +163,19 @@ def run_benchmark_suite(config: SimulationConfig = DEFAULT_CONFIG) -> list[RunMe
         )
 
     return all_results
+
+
+def _apply_role_switch(profiles: dict, config, rng: random.Random) -> None:
+    normal_ids = [nid for nid, p in profiles.items() if p.role == "normal"]
+    attacker_ids = [nid for nid, p in profiles.items() if p.role == "attacker"]
+    k = int(min(len(normal_ids), len(attacker_ids)) * config.role_switch_ratio)
+    if k <= 0:
+        return
+
+    new_attackers = rng.sample(normal_ids, k=k)
+    reformed_nodes = rng.sample(attacker_ids, k=k)
+
+    for nid in new_attackers:
+        profiles[nid].role = "attacker"
+    for nid in reformed_nodes:
+        profiles[nid].role = "normal"

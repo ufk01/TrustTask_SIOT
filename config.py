@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 
+SENSITIVITY_ATTACKER_RATIOS: tuple[float, ...] = (0.10, 0.20, 0.30, 0.40)
+
 
 @dataclass(frozen=True)
 class SimulationConfig:
@@ -7,7 +9,7 @@ class SimulationConfig:
     n_nodes: int = 200
     relations: tuple[str, ...] = ("POR", "CLOR", "CWOR", "SOR", "OOR")
     edges_per_relation: int = 3
-    seeds: tuple[int, ...] = (42, 101, 202, 303, 404)
+    seeds: tuple[int, ...] = (42, 101, 202, 303, 404, 505, 606, 707, 808, 909)
 
     # Rol dağılımı (P2, P6, P10 senaryoları)
     attacker_ratio: float = 0.20
@@ -53,6 +55,18 @@ class SimulationConfig:
     # Çıktı dizini
     output_dir: str = "outputs"
     extra_tags: dict[str, str] = field(default_factory=dict)
+
+    # Güven güncelleme ve karantina parametreleri
+    trust_reward: float = 0.04
+    trust_penalty_fail: float = 0.14        # Başarısız görevde sert ceza
+    trust_penalty_reject: float = 0.03      # Reddetmede hafif ceza
+    quarantine_threshold: float = 0.32      # Bu eşiğin altındaki düğümler adaydan elenir
+    enable_quarantine: bool = True
+
+    # Dinamik saldırı (On-Off Attack) parametreleri
+    enable_dynamic_roles: bool = True
+    role_switch_step: int = 500             # 1000 adımlık koşunun tam ortası
+    role_switch_ratio: float = 0.25         # Normal <-> Saldırgan yer değiştirecek oran
 
 
 DEFAULT_CONFIG = SimulationConfig()

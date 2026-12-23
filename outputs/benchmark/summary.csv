@@ -1,0 +1,7 @@
+algorithm,runs,success_rate_mean,success_rate_std,accept_rate_mean,attacker_share_mean,selfish_share_mean,avg_latency_mean,p95_latency_mean,energy_spent_mean,payload_mb_mean,final_normal_trust,final_attacker_trust
+Trust-Only,10,0.7412,0.0069,0.8602,0.1141,0.1296,2.914,4.7757,301.07,11.72,0.4523,0.4196
+Ablation-NoDecay,10,0.7275,0.0163,0.8599,0.1426,0.1505,1.3659,2.0525,300.96,11.72,0.4988,0.417
+TrustTask-SIoT,10,0.7222,0.0159,0.8557,0.1431,0.1626,1.3486,1.9813,299.49,11.72,0.4893,0.4449
+Ablation-NoCredit,10,0.7141,0.0156,0.8559,0.1621,0.1793,1.3021,1.8542,299.56,11.72,0.4895,0.4456
+Random,10,0.7126,0.0157,0.8595,0.1945,0.1966,2.96,4.7767,300.82,11.72,0.5012,0.4641
+Latency-Only,10,0.7088,0.0124,0.8646,0.197,0.1989,1.2836,1.8133,302.61,11.72,0.5016,0.466

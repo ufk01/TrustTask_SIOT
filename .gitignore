@@ -1,0 +1,8 @@
+# Python cache dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+
+
+env/
+offline_pkgs

@@ -1,13 +1,13 @@
 from collections import defaultdict
+from scipy import stats as _scipy_stats  # type: ignore
+from sim_runner import RunMetrics
+from pathlib import Path
+
 import csv
 import json
 import math
-from pathlib import Path
 import statistics
-
 import matplotlib.pyplot as plt
-
-from sim_runner import RunMetrics
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -111,8 +111,14 @@ def save_outputs(results: list[RunMetrics], output_dir: str) -> list[dict[str, o
         json.dump(rows, f, indent=2, ensure_ascii=False)
 
     plot_comparison_charts(results, rows, out_path)
-    return rows
 
+    sig_rows = compute_paired_significance(results)
+    if sig_rows:
+        sig_path = out_path / "significance.json"
+        with sig_path.open("w", encoding="utf-8") as f:
+            json.dump(sig_rows, f, indent=2, ensure_ascii=False)
+
+    return rows
 
 def plot_comparison_charts(
     results: list[RunMetrics],
@@ -160,9 +166,78 @@ def plot_comparison_charts(
     ax.set_title("Zamana Göre Görev Başarı Oranı (50 Adımlık Pencere)")
     ax.set_xlabel("Simülasyon Adımı")
     ax.set_ylabel("Başarı Oranı (%)")
+    ax.axvline(500, color="gray", linestyle="--", linewidth=1.2, label="Role Switch (500)")
     ax.legend()
     ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
     plt.savefig(out_path / "success_over_time.png", dpi=150)
     plt.close(fig)
+    
+
+def compute_paired_significance(
+    results: list[RunMetrics],
+    reference_algo: str = "TrustTask-SIoT",
+) -> dict[str, dict[str, object]]:
+    by_algo_seed: dict[str, dict[int, RunMetrics]] = defaultdict(dict)
+    for r in results:
+        by_algo_seed[r.algorithm][r.seed] = r
+
+    ref_runs = by_algo_seed.get(reference_algo, {})
+    if not ref_runs:
+        return {}
+
+    summary: dict[str, dict[str, object]] = {}
+    for algo, seed_map in by_algo_seed.items():
+        if algo == reference_algo:
+            continue
+
+        common_seeds = sorted(set(ref_runs.keys()) & set(seed_map.keys()))
+        if len(common_seeds) < 2:
+            continue
+
+        ref_succ = [ref_runs[s].succeeded_tasks / max(ref_runs[s].total_tasks, 1) for s in common_seeds]
+        cmp_succ = [seed_map[s].succeeded_tasks / max(seed_map[s].total_tasks, 1) for s in common_seeds]
+        diffs = [a - b for a, b in zip(ref_succ, cmp_succ)]
+
+        mean_diff = statistics.mean(diffs)
+        sd_diff = statistics.stdev(diffs)
+        df = len(common_seeds) - 1
+        t_stat = (mean_diff / (sd_diff / math.sqrt(len(common_seeds)))) if sd_diff > 0 else 0.0
+
+        p_approx = math.erfc(abs(t_stat) / math.sqrt(2.0))
+        _t_exact = None
+        if _scipy_stats is not None:
+            try:
+                _, p_t_val = _scipy_stats.ttest_rel(ref_succ, cmp_succ)
+                p_t_exact = round(float(p_t_val), 4)
+            except ValueError:
+                p_t_exact = None
+
+        p_wilcoxon = None
+        if _scipy_stats is not None:
+            try:
+                _, p_wilcoxon = _scipy_stats.wilcoxon(ref_succ, cmp_succ)
+                p_wilcoxon = round(float(p_wilcoxon), 4)
+            except ValueError:
+                p_wilcoxon = None
+
+        ref_atk = [ref_runs[s].attacker_assigned_tasks / max(ref_runs[s].total_tasks, 1) for s in common_seeds]
+        cmp_atk = [seed_map[s].attacker_assigned_tasks / max(seed_map[s].total_tasks, 1) for s in common_seeds]
+        atk_diff = statistics.mean([a - b for a, b in zip(ref_atk, cmp_atk)])
+
+        summary[algo] = {
+            "n_paired_seeds": len(common_seeds),
+            "df": df,
+            "success_diff_mean": round(mean_diff, 4),
+            "paired_t_stat": round(t_stat, 4),
+            "p_value_t_exact": round(p_t_exact, 4),
+            "p_value_wilcoxon": p_wilcoxon,
+            "p_value_approx": round(p_approx, 4),
+            "attacker_share_diff_mean": round(atk_diff, 4),
+        }
+
+    return summary
+
+
+
