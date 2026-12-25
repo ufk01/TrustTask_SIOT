@@ -68,14 +68,14 @@ PROJECT STRUCTURE
 ---
 ```text
 trusttask_siot/
-├── config.py          # 200 düğüm, %20 OOA/BMA, %20 bencil, w1, w2, lambda
-├── graph_builder.py   # NetworkX ile POR/CLOR/SOR/OOR/CWOR çizgesi
-├── trust_wallet.py    # Modül A (Güven + zaman aşınımı) & Modül B (Kredi cüzdanı)
-├── scheduler.py       # Modül C (Skor bazlı görev atama)
-├── baselines.py       # Rastgele (Random) ve Sadece-Gecikme (Latency-Only)
-├── sim_runner.py      # SimPy ile 1.000 adımlık olay simülasyonu
-├── metrics.py         # CSV/JSON özetleri ve matplotlib grafikleri
-└── main.py            # CLI ve poe görev giriş noktası
+├── config.py          # 200 nodes, 20% OOA/BMA, 20% selfish, w1, w2, lambda
+├── graph_builder.py   # POR/CLOR/SOR/OOR/CWOR graph construction using NetworkX
+├── trust_wallet.py    # Module A (Trust + time decay) & Module B (Credit wallet)
+├── scheduler.py       # Module C (Score-based task assignment)
+├── baselines.py       # Random and Latency-Only approaches
+├── sim_runner.py      # 1,000-step event simulation using SimPy
+├── metrics.py         # CSV/JSON summaries and matplotlib plots
+└── main.py            # CLI and task entry point
 ```
 ---
 OUTPUTS
