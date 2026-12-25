@@ -67,6 +67,9 @@ class SimulationConfig:
     enable_dynamic_roles: bool = True
     role_switch_step: int = 500             # 1000 adımlık koşunun tam ortası
     role_switch_ratio: float = 0.25         # Normal <-> Saldırgan yer değiştirecek oran
+    
+    #metrics
+    benchmark_bars_png = "benchmark_bars.png"
 
 
 DEFAULT_CONFIG = SimulationConfig()
