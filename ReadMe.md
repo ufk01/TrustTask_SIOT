@@ -59,7 +59,7 @@ To Clean Cached Files and Output Folder:
 ```bash
   poe clean
   ```
-(İsteğe bağlı) `poe` kullanmadan doğrudan CLI ile çalıştırmak için:
+(Optional) To run directly via the CLI without using `poe`:
 ```bash
 python -u trusttask_siot/main.py --mode benchmark --nodes 200 --steps 1000
 ```
@@ -80,7 +80,7 @@ trusttask_siot/
 ---
 OUTPUTS
 ---
-Simülasyon tamamlandığında sonuçlar `outputs/` dizinine kaydedilir:
-`summary.csv` / `summary.json`: Algoritma bazlı başarı oranı, saldırgan payı, ortalama/p95 gecikme, enerji ve güven skorları.
-`benchmark_bars.png`: Algoritmalar arası karşılaştırmalı çubuk grafikler.
-`success_over_time.png`: 50 adımlık pencerelerle zamana bağlı görev başarı oranı eğrisi.
+Once the simulation is complete, the results are saved to the `outputs/` directory:
+`summary.csv` / `summary.json`: Algorithm-based success rate, attacker share, average/p95 latency, energy, and trust scores.
+`benchmark_bars.png`: Comparative bar charts across different algorithms.
+`success_over_time.png`: A curve showing the task success rate over time, calculated using 50-step windows.
